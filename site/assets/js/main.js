@@ -386,3 +386,27 @@ const CAREER = [
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 })();
+
+(() => {
+  const box = document.querySelector('[data-vsl]');
+  if (!box) return;
+  const id = (box.dataset.youtubeId || '').trim();
+  if (!/^[\w-]{11}$/.test(id)) return;
+  const play = box.querySelector('[data-vsl-play]');
+  box.querySelector('[data-vsl-soon]').hidden = true;
+  play.hidden = false;
+  play.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.className = 'vsl__frame';
+    frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+    frame.title = 'Vídeo do Renan Guedes sobre o RG Performance';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    box.replaceChildren(frame);
+    box.classList.add('is-playing');
+    frame.focus();
+    if (window.umami && typeof window.umami.track === 'function') {
+      try { window.umami.track('vsl-play'); } catch (err) { /* analytics never breaks the page */ }
+    }
+  }, { once: true });
+})();
